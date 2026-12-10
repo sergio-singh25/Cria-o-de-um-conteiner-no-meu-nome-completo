@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site-sergio
+  namespace: app-sergio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: site-sergio
+  template:
+    metadata:
+      labels:
+        app: site-sergio
+    spec:
+      containers:
+      - name: nginx
+        image: nginx-sergio:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site-sergio-svc
+  namespace: app-sergio
+spec:
+  selector:
+    app: site-sergio
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: site-sergio-ingress
+  namespace: app-sergio
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: sergio.com.br
+    http:
+      paths:
+      - path: /silva
+        pathType: Prefix
+        backend:
+          service:
+            name: site-sergio-svc
+            port:
+              number: 80
